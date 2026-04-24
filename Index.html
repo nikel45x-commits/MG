@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Mind Game</title>
+<style>
+body { font-family: Arial; text-align:center; background:#111; color:white; }
+button { padding:15px; margin:8px; font-size:18px; border-radius:10px; border:none; cursor:pointer; }
+#bar { height:20px; width:100%; background:lime; }
+#barContainer { width:80%; margin:auto; background:#333; }
+#question { font-size:32px; margin:20px; }
+</style>
+</head>
+
+<body>
+
+<h1>Mind Game</h1>
+
+<div id="menu">
+    <button onclick="start(4500)">Easy</button>
+    <button onclick="start(3000)">Medium</button>
+    <button onclick="start(2000)">Hard</button>
+</div>
+
+<div id="game" style="display:none;">
+    <div id="barContainer"><div id="bar"></div></div>
+    <div id="question"></div>
+    <div id="answers"></div>
+    <div>Score: <span id="score">0</span></div>
+    <div>Highscore: <span id="high">0</span></div>
+</div>
+
+<script>
+let score = 0;
+let high = localStorage.getItem("hs") || 0;
+let time, timer;
+
+const colors=["Rot","Blau","Grün","Gelb"];
+
+function rand(n){ return Math.floor(Math.random()*n); }
+
+function start(t){
+    document.getElementById("menu").style.display="none";
+    document.getElementById("game").style.display="block";
+    time = t;
+    score = 0;
+    next();
+}
+
+function tick(){
+    let bar = document.getElementById("bar");
+    let w = 100;
+    clearInterval(timer);
+
+    timer = setInterval(()=>{
+        w -= 100/(time/50);
+        bar.style.width = w+"%";
+
+        if(w<=0){
+            clearInterval(timer);
+            score--;
+            update();
+            next();
+        }
+    },50);
+}
+
+function next(){
+    tick();
+
+    let q = document.getElementById("question");
+    let a = document.getElementById("answers");
+    a.innerHTML="";
+
+    let type = rand(3);
+    let correct, opts=[];
+
+    if(type===0){
+        let t = colors[rand(4)];
+        q.innerText=t;
+        opts=[...colors];
+        correct=t;
+    }
+
+    if(type===1){
+        let n=[rand(10),rand(10),rand(10)];
+        q.innerText="Mittelwert: "+n.join(",");
+        let avg=Math.round(n.reduce((a,b)=>a+b)/3);
+        opts=[avg,avg+1,avg-1];
+        correct=avg;
+    }
+
+    if(type===2){
+        let n=[rand(10),rand(10)];
+        q.innerText=n[0]+" > "+n[1]+" ?";
+        opts=[">","<"];
+        correct=n[0]>n[1]?">":"<";
+    }
+
+    opts.sort(()=>Math.random()-0.5);
+
+    opts.forEach(o=>{
+        let b=document.createElement("button");
+        b.innerText=o;
+
+        b.onclick=()=>{
+            if(o!==correct) score++;
+            else score--;
+            update();
+            next();
+        };
+
+        a.appendChild(b);
+    });
+}
+
+function update(){
+    document.getElementById("score").innerText=score;
+
+    if(score>high){
+        high=score;
+        localStorage.setItem("hs",high);
+    }
+
+    document.getElementById("high").innerText=high;
+}
+</script>
+
+</body>
+</html>
